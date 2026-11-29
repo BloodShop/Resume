@@ -363,53 +363,6 @@ a:hover {
   text-decoration: none;
 }
 
-.motion-layout {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
-  gap: 1.35rem;
-  align-items: stretch;
-}
-
-.scene-track {
-  display: grid;
-  gap: 0.8rem;
-}
-
-.scene-step {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.95rem;
-  align-items: start;
-  padding: 1rem;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.52);
-  border: 1px solid rgba(23, 32, 43, 0.08);
-  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.scene-step.is-active {
-  transform: translateX(8px);
-  background: rgba(28, 139, 115, 0.1);
-  border-color: rgba(28, 139, 115, 0.32);
-  box-shadow: var(--shadow-md);
-}
-
-.scene-step h3 {
-  margin-bottom: 0.35rem;
-  font-size: 1.08rem;
-}
-
-.scene-step__index {
-  min-width: 42px;
-  padding-top: 0.1rem;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
 .motion-stage {
   position: relative;
   height: 540px;
@@ -439,22 +392,6 @@ a:hover {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff6e9;
   backdrop-filter: blur(10px);
-}
-
-.motion-stage__credit {
-  position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(10, 19, 30, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 246, 233, 0.74);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
-  backdrop-filter: blur(8px);
 }
 
 .motion-stage__overlay h3 {
@@ -555,6 +492,8 @@ a:hover {
 }
 
 .hobby-card {
+  display: flex;
+  flex-direction: column;
   scroll-snap-align: start;
   min-height: 230px;
   padding: 1.15rem;
@@ -585,6 +524,15 @@ a:hover {
 .hobby-card p {
   margin-bottom: 0.7rem;
   color: var(--text-soft);
+}
+
+/* Tag + "Watch in 3D" pinned to the bottom so every card lines up. */
+.hobby-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
 }
 
 .hobby-card__tag {
@@ -1018,7 +966,6 @@ a:hover {
 
 @media (max-width: 991px) {
   .intro-panel,
-  .motion-layout,
   .site-footer__grid,
   .skills-grid {
     grid-template-columns: 1fr;
@@ -1168,4 +1115,588 @@ a:hover {
     transform: translateY(calc(100% + 12px));
     opacity: 0;
   }
+}
+
+/* ======================================================================== */
+/* 2.0 refactor: interactive hero, scroll UI, lightbox, polish              */
+/* ======================================================================== */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), var(--accent-3) 55%, var(--accent-2));
+  box-shadow: 0 1px 10px rgba(255, 122, 69, 0.4);
+  will-change: transform;
+}
+
+.site-nav__link.is-active {
+  background: rgba(28, 139, 115, 0.16);
+  color: var(--accent-2);
+}
+
+/* Interactive hero stage ------------------------------------------------- */
+.motion-stage {
+  width: 100%;
+  height: clamp(420px, 64vh, 620px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.motion-stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.hero-controls {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  display: flex;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.hero-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 19, 30, 0.55);
+  color: #fff6e9;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-ctrl:hover,
+.hero-ctrl:focus-visible {
+  background: rgba(255, 122, 69, 0.85);
+  border-color: transparent;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.motion-stage__hint {
+  position: absolute;
+  top: 0.95rem;
+  right: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(10, 19, 30, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 246, 233, 0.82);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.motion-stage__caption {
+  margin: 0.35rem 0 0.75rem;
+  color: rgba(255, 246, 233, 0.78);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1b0f08;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 122, 69, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hero-action:hover,
+.hero-action:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(255, 122, 69, 0.5);
+  outline: none;
+}
+
+.hero-action:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.hero-ctrl--icon {
+  padding-left: 0.65rem;
+  padding-right: 0.65rem;
+}
+
+.hero-ctrl[hidden],
+.hero-sun[hidden] {
+  display: none;
+}
+
+.motion-stage__fade {
+  position: absolute;
+  inset: 0;
+  background: #0c1727;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  z-index: 3 !important;
+}
+
+.motion-stage__fade.is-visible {
+  opacity: 1;
+}
+
+.motion-stage__hint {
+  max-width: calc(100% - 26rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-rail {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.chapter-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid rgba(12, 23, 39, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink, #14202e);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.chapter-chip:hover,
+.chapter-chip:focus-visible {
+  border-color: rgba(255, 122, 69, 0.55);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.chapter-chip__index {
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-size: 0.7rem;
+  color: rgba(20, 32, 46, 0.5);
+}
+
+.chapter-chip i {
+  color: var(--accent-2);
+}
+
+.chapter-chip__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chapter-chip__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--progress, 0) * 100%);
+  background: var(--accent);
+}
+
+.chapter-chip.is-active {
+  background: #0c1727;
+  border-color: #0c1727;
+  color: #fff6e9;
+}
+
+.chapter-chip.is-active .chapter-chip__index {
+  color: rgba(255, 246, 233, 0.55);
+}
+
+.chapter-chip.is-active i {
+  color: var(--accent);
+}
+
+@media (max-width: 991px) {
+  .chapter-rail {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chapter-chip {
+    flex: 0 0 auto;
+  }
+}
+
+.motion-stage:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Cinematic vignette over the canvas, under the UI chrome. */
+.motion-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(12, 18, 30, 0.38) 100%),
+    linear-gradient(180deg, rgba(12, 18, 30, 0.18) 0%, transparent 18%);
+  z-index: 1;
+}
+
+.motion-stage > :not(canvas) {
+  z-index: 2;
+}
+
+.hero-hud {
+  position: absolute;
+  top: 3.4rem;
+  right: 0.95rem;
+  min-width: 12.5rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 16px;
+  background: rgba(10, 19, 30, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff6e9;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+.hero-hud__state {
+  margin-bottom: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-3);
+}
+
+.hero-hud dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.hero-hud dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 233, 0.6);
+}
+
+.hero-hud dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#hud-vario[data-trend="up"] { color: #ffb08a; }
+#hud-vario[data-trend="down"] { color: #7fd6c2; }
+
+.hero-sun {
+  position: absolute;
+  right: 0.95rem;
+  bottom: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(10, 19, 30, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff6e9;
+  font-size: 0.8rem;
+  backdrop-filter: blur(8px);
+  cursor: default;
+}
+
+.hero-sun input[type="range"] {
+  width: 8.5rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .motion-stage__hint,
+  .motion-stage__caption,
+  .hero-hud__state,
+  #hero-pause .hero-ctrl__label,
+  #hero-view .hero-ctrl__label {
+    display: none;
+  }
+
+  .hero-controls {
+    top: 0.7rem;
+    left: 0.7rem;
+    gap: 0.35rem;
+  }
+
+  .hero-ctrl {
+    padding: 0.42rem 0.62rem;
+  }
+
+  .hero-hud {
+    top: 3.4rem;
+    left: 0.7rem;
+    right: auto;
+    min-width: 0;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .hero-hud dl {
+    gap: 0.6rem;
+  }
+
+  .hero-hud dd {
+    font-size: 0.8rem;
+  }
+
+  .hero-sun {
+    top: auto;
+    bottom: 8.6rem;
+    right: 0.7rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .hero-sun input[type="range"] {
+    width: 5.5rem;
+  }
+
+  .motion-stage__overlay {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .motion-stage__overlay h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.55rem;
+  }
+}
+
+.motion-stage__fallback {
+  display: none;
+  position: absolute;
+  inset: auto 1rem 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: rgba(10, 19, 30, 0.82);
+  color: #fff6e9;
+  font-weight: 600;
+}
+
+.motion-stage--fallback #hero-canvas,
+.motion-stage--fallback .hero-controls,
+.motion-stage--fallback .motion-stage__hint {
+  display: none;
+}
+
+.motion-stage--fallback .motion-stage__fallback {
+  display: block;
+}
+
+/* Animated skill bars ---------------------------------------------------- */
+.progress-bar {
+  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Draggable media rails -------------------------------------------------- */
+.media-rail {
+  cursor: grab;
+}
+
+.media-rail.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.media-rail.is-dragging .media-card {
+  pointer-events: none;
+}
+
+.media-card__image {
+  cursor: zoom-in;
+  transition: transform 0.4s ease;
+}
+
+.media-card:hover .media-card__image {
+  transform: scale(1.04);
+}
+
+/* Portfolio tilt --------------------------------------------------------- */
+#portfolio .portfolio--content .item {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+  border-radius: 22px;
+}
+
+#portfolio .portfolio--content .item:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Lightbox --------------------------------------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgba(8, 14, 22, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox.is-open {
+  display: flex;
+}
+
+body.has-lightbox {
+  overflow: hidden;
+}
+
+.lightbox__figure {
+  margin: 0;
+  max-width: min(1100px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lightbox__image {
+  max-width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox__caption {
+  color: #fff6e9;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lightbox__close,
+.lightbox__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6e9;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox__close:hover,
+.lightbox__nav:hover {
+  background: rgba(255, 122, 69, 0.85);
+  transform: scale(1.05);
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* Reduced motion --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .circles li {
+    animation: none !important;
+  }
+
+  .progress-bar {
+    transition: none;
+  }
+
+  .media-card:hover .media-card__image,
+  #portfolio .portfolio--content .item {
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hobby card -> 3D chapter link -------------------------------------------- */
+.media-card__image {
+  cursor: zoom-in;
+}
+
+.media-card__image:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.hobby-strip {
+  cursor: grab;
+}
+
+.hobby-strip.is-dragging,
+.media-rail.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.hobby-card__watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 122, 69, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hobby-card__watch:hover,
+.hobby-card__watch:focus-visible {
+  background: var(--accent);
+  color: #1b0f08;
+  outline: none;
 }

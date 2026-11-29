@@ -9,6 +9,18 @@
       name="description"
       content="Resume site for Alon Kolyakov, backend software engineer, hardware builder, glider pilot, and founder of Blueboard."
     >
+    <meta name="theme-color" content="#0c1727">
+    <link rel="canonical" href="https://bloodshop.github.io/Resume/">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Alon Kolyakov">
+    <meta property="og:title" content="Alon Kolyakov | Builder, Engineer, Pilot">
+    <meta property="og:description" content="Backend engineer, hardware builder and glider pilot. An interactive resume with a seven-chapter Three.js hero.">
+    <meta property="og:url" content="https://bloodshop.github.io/Resume/">
+    <meta property="og:image" content="https://bloodshop.github.io/Resume/images/profile1.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Alon Kolyakov | Builder, Engineer, Pilot">
+    <meta name="twitter:description" content="Backend engineer, hardware builder and glider pilot. An interactive resume with a seven-chapter Three.js hero.">
+    <meta name="twitter:image" content="https://bloodshop.github.io/Resume/images/profile1.png">
     <link rel="icon" type="image/jpeg" href="images/profile_IMG-20250319-WA0134.jpg">
     <link rel="shortcut icon" href="images/profile_IMG-20250319-WA0134.jpg">
     <link rel="apple-touch-icon" href="images/profile_IMG-20250319-WA0134.jpg">
@@ -19,9 +31,9 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
     >
     <link href="css/font-awesome/css/all.min.css?ver=1.2.0" rel="stylesheet">
-    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/aos.css?ver=1.2.0" rel="stylesheet">
-    <link href="css/main.css?ver=1.6.0" rel="stylesheet">
+    <link href="css/main.css?ver=3.0.0" rel="stylesheet">
     <noscript>
       <style type="text/css">
         [data-aos] { opacity: 1 !important; transform: translate(0) scale(1) !important; }
@@ -29,6 +41,7 @@
     </noscript>
   </head>
   <body id="top">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <ul class="circles zi--1" aria-hidden="true">
       <li></li>
       <li></li>
@@ -144,71 +157,109 @@
 
         <section id="hero" class="section-card motion-section" data-aos="fade-up" data-aos-delay="50">
           <div class="section-heading">
-            <p class="eyebrow">Animated Hero</p>
+            <p class="eyebrow">Interactive Hero</p>
             <h2>Ride, fly, build, snowboard, lift, code, sleep, repeat.</h2>
             <p>
-              A visual loop through riding, flying, building, snowboarding, training, coding, and resetting before doing it again.
+              A day in seven interactive chapters. Each one is a small simulation: drag to orbit, switch cameras, and
+              use the action button (or click the scene) to get hands-on.
             </p>
           </div>
 
-          <div class="motion-layout">
-            <div class="motion-copy">
-              <div class="scene-track" id="scene-track">
-                <article class="scene-step is-active" data-scene-step="onewheel">
-                  <span class="scene-step__index">01</span>
-                  <div>
-                    <h3>Onewheel commute</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="glider">
-                  <span class="scene-step__index">02</span>
-                  <div>
-                    <h3>Glider flight</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="surron">
-                  <span class="scene-step__index">03</span>
-                  <div>
-                    <h3>Surron run</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="snowboard">
-                  <span class="scene-step__index">04</span>
-                  <div>
-                    <h3>Snowboard carve</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="exercise">
-                  <span class="scene-step__index">05</span>
-                  <div>
-                    <h3>Lifting session</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="coding">
-                  <span class="scene-step__index">06</span>
-                  <div>
-                    <h3>Standing desk coding</h3>
-                  </div>
-                </article>
-                <article class="scene-step" data-scene-step="sleep">
-                  <span class="scene-step__index">07</span>
-                  <div>
-                    <h3>Sleep reset</h3>
-                  </div>
-                </article>
-              </div>
+          <div class="motion-stage" id="motion-stage" tabindex="0"
+               aria-label="Interactive 3D chapters. Left and right arrows change chapter, Space pauses, Enter runs the action, C switches camera.">
+            <canvas id="hero-canvas" aria-label="Animated 3D chapters of Alon's day: riding, flying, snowboarding, training, coding and sleeping"></canvas>
+
+            <div class="hero-controls" role="group" aria-label="Scene controls">
+              <button class="hero-ctrl hero-ctrl--icon" id="hero-prev" type="button" aria-label="Previous chapter">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="hero-ctrl" id="hero-pause" type="button" aria-pressed="false" aria-label="Pause or play">
+                <i class="fas fa-pause"></i><span class="hero-ctrl__label">Pause</span>
+              </button>
+              <button class="hero-ctrl hero-ctrl--icon" id="hero-next" type="button" aria-label="Next chapter">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <button class="hero-ctrl" id="hero-view" type="button" aria-label="Switch camera">
+                <i class="fas fa-video"></i><span class="hero-ctrl__label">Camera</span>
+              </button>
+              <button class="hero-ctrl hero-ctrl--icon" id="hero-reset" type="button" aria-label="Reset the camera">
+                <i class="fas fa-undo"></i>
+              </button>
             </div>
 
-            <div class="motion-stage">
-              <canvas id="hero-canvas" aria-label="Animated 3D sequence of Alon's hobbies and work"></canvas>
-              <div class="motion-stage__overlay">
-                <div class="motion-stage__eyebrow">
-                  Scene <span id="scene-index">01</span> / <span id="scene-count">07</span>
-                </div>
-                <h3 id="scene-label">Onewheel commute</h3>
-              </div>
-              <div class="motion-stage__credit">created with three.js</div>
+            <div class="hero-hud" aria-hidden="true">
+              <div class="hero-hud__state" id="hud-state">&nbsp;</div>
+              <dl id="hud-stats"></dl>
             </div>
+
+            <div class="motion-stage__overlay">
+              <div class="motion-stage__eyebrow"><span id="scene-index">01</span> / 07 · <span id="scene-eyebrow">Ride</span></div>
+              <h3 id="scene-label">Onewheel commute</h3>
+              <p class="motion-stage__caption" id="scene-caption"></p>
+              <button class="hero-action" id="hero-action" type="button">
+                <i class="fas fa-hand-pointer" aria-hidden="true"></i><span class="hero-ctrl__label">Action</span>
+              </button>
+            </div>
+
+            <label class="hero-sun" hidden>
+              <i class="fas fa-sun" aria-hidden="true"></i>
+              <span class="visually-hidden">Time of day</span>
+              <input type="range" id="hero-sun" min="0" max="100" value="45" aria-label="Time of day, afternoon to sunset">
+              <i class="fas fa-moon" aria-hidden="true"></i>
+            </label>
+
+            <div class="motion-stage__hint" aria-hidden="true">
+              <i class="fas fa-arrows-alt"></i> <span id="scene-hint">Drag to orbit</span>
+            </div>
+            <div class="motion-stage__fade" aria-hidden="true"></div>
+            <div class="motion-stage__fallback" role="note">
+              Your browser can’t render the 3D scene, but everything below works without it.
+            </div>
+          </div>
+
+          <div class="chapter-rail" role="tablist" aria-label="Chapters">
+              <button class="chapter-chip is-active" type="button" role="tab" data-chapter="onewheel" aria-selected="true">
+                <span class="chapter-chip__index">01</span>
+                <i class="fas fa-circle-notch" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Onewheel</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="glider" aria-selected="false">
+                <span class="chapter-chip__index">02</span>
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Glider</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="surron" aria-selected="false">
+                <span class="chapter-chip__index">03</span>
+                <i class="fas fa-motorcycle" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Surron</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="snowboard" aria-selected="false">
+                <span class="chapter-chip__index">04</span>
+                <i class="fas fa-snowflake" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Snowboard</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="exercise" aria-selected="false">
+                <span class="chapter-chip__index">05</span>
+                <i class="fas fa-dumbbell" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Lifting</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="coding" aria-selected="false">
+                <span class="chapter-chip__index">06</span>
+                <i class="fas fa-code" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Coding</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
+              <button class="chapter-chip" type="button" role="tab" data-chapter="sleep" aria-selected="false">
+                <span class="chapter-chip__index">07</span>
+                <i class="fas fa-moon" aria-hidden="true"></i>
+                <span class="chapter-chip__label">Sleep</span>
+                <span class="chapter-chip__progress" aria-hidden="true"></span>
+              </button>
           </div>
         </section>
 
@@ -714,9 +765,19 @@
       </div>
     </div>
 
+    <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
+      <button class="lightbox__close" type="button" aria-label="Close image viewer"><i class="fas fa-times"></i></button>
+      <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+      <figure class="lightbox__figure">
+        <img class="lightbox__image" src="" alt="">
+        <figcaption class="lightbox__caption"></figcaption>
+      </figure>
+      <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
     <script defer src="scripts/bootstrap.bundle.min.js?ver=1.2.0"></script>
     <script defer src="scripts/aos.js?ver=1.2.0"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-    <script defer src="scripts/main.js?ver=1.6.0"></script>
+    <script defer src="scripts/main.js?ver=3.0.0"></script>
+    <script type="module" src="scripts/hero3d.js?ver=3.0.0"></script>
   </body>
 </html>

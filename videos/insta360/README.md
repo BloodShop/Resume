@@ -1,21 +1,21 @@
-Put local Insta360 preview assets here.
+Put local Insta360 preview clips here (optional).
 
-Supported filenames:
+Without a clip, each "Motion logs" card shows its poster image and opens the
+Insta360 share link. To play a clip inline instead:
 
-- ride.mp4
-- ride.webm
-- ride.gif
-- flights.mp4
-- flights.webm
-- flights.gif
-- snow.mp4
-- snow.webm
-- snow.gif
-- forest.mp4
-- forest.webm
-- forest.gif
-- flight.mp4
-- flight.webm
-- flight.gif
+1. Add the file here, e.g. `videos/insta360/ride.mp4` (MP4 or WebM preferred;
+   GIF also works).
+2. In `scripts/main.js`, add a `video` field to the matching entry in
+   `INSTA360_CAPTURES`:
 
-Prefer MP4 or WebM for click-to-play inline previews.
+   ```js
+   {
+     key: "ride",
+     title: "Ride with riders",
+     video: "videos/insta360/ride.mp4",
+     ...
+   }
+   ```
+
+Clips are declared explicitly on purpose: the page never probes for files that
+may not exist, so it makes no failed requests.
